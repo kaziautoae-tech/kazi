@@ -1,6 +1,7 @@
 // FJ ZONE admin: /admin (phone-friendly price & stock editor).
 // Saves to data/overrides.json in GitHub -> Cloudflare rebuilds the site automatically.
 // Secrets (set in Cloudflare > Worker > Settings > Variables and Secrets): ADMIN_PASSWORD, GITHUB_TOKEN
+import { checkout, session } from './stripe.js';
 const REPO = 'kaziautoae-tech/kazi', BRANCH = 'cloudflare-site', FILE = 'data/overrides.json';
 const enc = new TextEncoder();
 async function sign(env, msg) {
@@ -27,6 +28,8 @@ let fails = 0, failAt = 0;
 export default {
   async fetch(req, env) {
     const url = new URL(req.url), p = url.pathname;
+    if (p === '/api/checkout') return req.method === 'POST' ? checkout(req, env) : new Response('Method not allowed', { status: 405 });
+    if (p === '/api/session') return session(req, env);
     if (p === '/admin' || p === '/admin/') return new Response(PAGE, { headers: { 'content-type': 'text/html;charset=utf-8', 'cache-control': 'no-store', 'x-robots-tag': 'noindex', 'x-frame-options': 'DENY' } });
     if (p.startsWith('/api/admin/')) {
       if (!env.ADMIN_PASSWORD || !env.GITHUB_TOKEN) return json({ error: 'Admin is not set up yet: add ADMIN_PASSWORD and GITHUB_TOKEN secrets in Cloudflare.' }, 503);
