@@ -1270,6 +1270,7 @@ return `<div class="railsec"><div class="railh"><div><div class="eyebrow">${fj?H
 el.addEventListener('click',e=>{const b=e.target.closest('[data-rs]');if(!b)return;const r=b.closest('.railsec').querySelector('.rail');const dir=document.dir==='rtl'?-1:1;r.scrollBy({left:dir*(+b.dataset.rs)*r.clientWidth*.9,behavior:'smooth'});});
 })();
 render(); renderCart();
+{const ha=location.hash.match(/^#add=(.+)/);if(ha){const id=decodeURIComponent(ha[1]),p=byId[id];history.replaceState(null,'',location.pathname+location.search);if(p){const ok=p.v.filter(v=>!v.oos&&v.price>0);if(p.v.length===1&&ok.length===1){addToCart(ok[0].sku,1);setTimeout(()=>openLayer($('#drawer')),150);}else setTimeout(()=>openProduct(id),200);}}}
 {const hp=location.hash.match(/^#p=(.+)/);if(hp&&byId[decodeURIComponent(hp[1])])setTimeout(()=>openProduct(decodeURIComponent(hp[1])),200);}
 if(location.hash==='#cart') setTimeout(()=>openLayer($('#drawer')),150);
 window.addEventListener('hashchange',()=>{if(location.hash==='#cart')openLayer($('#drawer'));});
