@@ -914,7 +914,7 @@ function renderCart(){
     <div class="tot"><span>الشحن</span><span>${t.sub>=FREE_UAE?'مجاني في الإمارات':'يُحسب عند الطلب'}</span></div>
     <div class="tot grand"><span>الإجمالي</span><span>${fmt(t.sub)}${t.sub>=FREE_UAE?'':'<small style="font-size:12px;font-weight:600"> + الشحن</small>'}</span></div>
     <button class="btn btn-accent" id="toCheckout">إتمام الطلب</button>
-    <div class="note">يُرسل طلبك إلينا على واتساب. الدفع بالتحويل البنكي، أو نقدًا عند الاستلام في الإمارات.</div>`;
+    <div class="note">ادفع بالبطاقة أونلاين، أو أرسل طلبك على واتساب وادفع بالتحويل البنكي أو نقدًا عند الاستلام (الإمارات).</div>`;
   $('#toCheckout').onclick=openCheckout;
 }
 document.addEventListener('click',e=>{
@@ -985,6 +985,7 @@ function openCheckout(){
       <div><label for="ca">عنوان التوصيل</label><input class="field" id="ca" placeholder="المنطقة، الشارع، البناية / الفيلا" autocomplete="street-address"></div>
       <div><label>الدفع</label><div class="pay">
         <label class="opt2"><input type="radio" name="pay" value="bank" checked> تحويل بنكي</label>
+        <label class="opt2"><input type="radio" name="pay" value="card"> بطاقة خصم / ائتمان (الإمارات)</label>
         <label class="opt2"><input type="radio" name="pay" value="cod"> الدفع عند الاستلام (الإمارات)</label></div>
         <div style="font-size:12px;color:var(--muted);margin-top:6px">نرسل بيانات الحساب البنكي على واتساب بعد تأكيد طلبك.</div></div>
       <div class="sum">
@@ -994,10 +995,12 @@ function openCheckout(){
         <div style="font-size:12px;color:var(--muted);margin-top:6px">نشحن لجميع أنحاء العالم. الشحن مجاني للطلبات داخل الإمارات فوق 500 درهم، و30 درهم للطلبات الأقل.</div>
       </div>
       <div class="err" id="coErr" role="alert"></div>
-      <button class="btn btn-accent" style="width:100%">أرسل الطلب على واتساب</button>
+      <button id="coBtn" class="btn btn-accent" style="width:100%">أرسل الطلب على واتساب</button>
     </form>`;
   const sync=()=>{const c=$('#cc').value;$('#shipVal').textContent=shipRow(c);$('#totVal').textContent=fmt(t.sub)+(c==='الإمارات العربية المتحدة'&&t.sub>=FREE_UAE?'':' + shipping');
-    const cod=document.querySelector('input[value="cod"]');cod.disabled=c!=='الإمارات العربية المتحدة';if(cod.disabled&&cod.checked)document.querySelector('input[value="bank"]').checked=true;};
+    const cod=document.querySelector('input[value="cod"]');cod.disabled=c!=='الإمارات العربية المتحدة';if(cod.disabled&&cod.checked)document.querySelector('input[value="bank"]').checked=true;;const card=document.querySelector('input[value="card"]');card.disabled=c!==COUNTRIES[0];if(card.disabled&&card.checked)document.querySelector('input[value="bank"]').checked=true;payLbl();};
+  const payLbl=()=>{$('#coBtn').textContent=document.querySelector('input[name="pay"]:checked').value==='card'?CO_TXT.card:CO_TXT.wa;};
+  document.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=payLbl);
   $('#cc').onchange=sync; sync();
   $('#coForm').onsubmit=e=>{
     e.preventDefault();
@@ -1005,6 +1008,7 @@ function openCheckout(){
     if(!n||!a||!/^\+?\d{8,15}$/.test(ph)){$('#coErr').textContent='يرجى إدخال الاسم ورقم جوال صحيح وعنوان التوصيل.';return;}
     const ord='FJZ-'+Math.floor(100000+Math.random()*900000);
     const c=$('#cc').value, city=$('#cy').value.trim();
+    if(document.querySelector('input[name="pay"]:checked').value==='card'){payCard({ord,n,ph,c,city,a});return;}
     const pay=document.querySelector('input[name="pay"]:checked').value==='cod'?'الدفع عند الاستلام':'تحويل بنكي';
     const lines=cart.map(l=>{const {p,v}=lineInfo(l);return `- ${p.name}${v.label?' ('+v.label+')':''} x${l.qty} = ${fmt(v.price*l.qty)}${l.custom?'':' [رقم '+v.sku+']'}`;}).join('\n');
     const freeShip=c==='الإمارات العربية المتحدة'&&t.sub>=FREE_UAE;
@@ -1023,6 +1027,38 @@ function openCheckout(){
   };
   openLayer($('#cm'));
 }
+
+/* ---------- card payment (Stripe Checkout via /api/checkout) ---------- */
+const CO_TXT={wa:'أرسل الطلب على واتساب',card:'ادفع بأمان بالبطاقة'};
+async function payCard(d){
+  const btn=$('#coBtn');btn.disabled=true;btn.textContent='جارٍ فتح صفحة الدفع الآمنة…';$('#coErr').textContent='';
+  try{
+    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      items:cart.map(l=>({sku:l.sku,qty:l.qty})),order:d.ord,name:d.n,phone:d.ph,city:d.city,address:d.a,uae:d.c===COUNTRIES[0],lang:'ar'})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.url){location.href=j.url;return;}
+    $('#coErr').textContent=j.error||'تعذر بدء الدفع. حاول مرة أخرى أو اطلب عبر واتساب.';
+  }catch(e){$('#coErr').textContent='تعذر بدء الدفع. حاول مرة أخرى أو اطلب عبر واتساب.';}
+  btn.disabled=false;btn.textContent=CO_TXT.card;
+}
+window.addEventListener('load',async()=>{
+  const q=new URLSearchParams(location.search), sid=q.get('paid');
+  if(q.get('cancelled')){history.replaceState(null,'',location.pathname);toast('تم إلغاء الدفع. سلتك ما زالت محفوظة.');return;}
+  if(!sid)return;
+  history.replaceState(null,'',location.pathname);
+  let s={};try{s=await (await fetch('/api/session?id='+encodeURIComponent(sid))).json();}catch(e){}
+  if(!s.paid){toast('لم يكتمل الدفع. سلتك ما زالت محفوظة.');return;}
+  cart=[];save();renderCart();
+  const wa=WA+'?text='+encodeURIComponent('مرحبًا FJ ZONE، دفعت بالبطاقة للطلب {O} ({T}).'.replace('{O}',s.order).replace('{T}',fmt(s.total)));
+  $('#cmPanel').innerHTML=`<div class="done-view">
+    <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#121110" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+    <h3>تم استلام الدفع</h3>
+    <p>${'شكرًا{N}. تم تأكيد الدفع وسنتواصل معك على واتساب لترتيب التوصيل.'.replace('{N}',s.name?' '+esc(s.name.split(' ')[0]):'')}</p>
+    <div class="ord">${esc(s.order||'')} · ${fmt(s.total)}</div>
+    <a class="btn btn-accent" style="margin-top:18px" href="${wa}" target="_blank" rel="noopener">راسلنا على واتساب</a>
+    <div><button class="btn btn-ink btn-sm" style="margin-top:12px" data-close>متابعة التسوق</button></div></div>`;
+  openLayer($('#cm'));
+});
 
 /* ---------- fitment ---------- */
 function years(){const y=[];for(let i=2024;i>=2006;i--)y.push(i);return y;}

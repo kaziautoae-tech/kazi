@@ -899,7 +899,7 @@ function renderCart(){
     <div class="tot"><span>Shipping</span><span>${t.sub>=FREE_UAE?'Free in UAE':'Calculated at checkout'}</span></div>
     <div class="tot grand"><span>Total</span><span>${fmt(t.sub)}${t.sub>=FREE_UAE?'':'<small style="font-size:12px;font-weight:600"> + shipping</small>'}</span></div>
     <button class="btn btn-accent" id="toCheckout">Checkout</button>
-    <div class="note">Your order is sent to us on WhatsApp. Pay by bank transfer, or cash on delivery in the UAE.</div>`;
+    <div class="note">Pay by card online, or send your order on WhatsApp and pay by bank transfer or cash on delivery (UAE).</div>`;
   $('#toCheckout').onclick=openCheckout;
 }
 document.addEventListener('click',e=>{
@@ -970,6 +970,7 @@ function openCheckout(){
       <div><label for="ca">Delivery address</label><input class="field" id="ca" placeholder="Area, street, building / villa" autocomplete="street-address"></div>
       <div><label>Payment</label><div class="pay">
         <label class="opt2"><input type="radio" name="pay" value="bank" checked> Bank transfer</label>
+        <label class="opt2"><input type="radio" name="pay" value="card"> Debit / credit card (UAE)</label>
         <label class="opt2"><input type="radio" name="pay" value="cod"> Cash on delivery (UAE)</label></div>
         <div style="font-size:12px;color:var(--muted);margin-top:6px">We send our bank details on WhatsApp after we confirm your order.</div></div>
       <div class="sum">
@@ -979,10 +980,12 @@ function openCheckout(){
         <div style="font-size:12px;color:var(--muted);margin-top:6px">We ship worldwide. Free shipping applies to UAE orders over AED 500. Below that, UAE delivery is AED 30.</div>
       </div>
       <div class="err" id="coErr" role="alert"></div>
-      <button class="btn btn-accent" style="width:100%">Send order on WhatsApp</button>
+      <button id="coBtn" class="btn btn-accent" style="width:100%">Send order on WhatsApp</button>
     </form>`;
   const sync=()=>{const c=$('#cc').value;$('#shipVal').textContent=shipRow(c);$('#totVal').textContent=fmt(t.sub)+(c==='United Arab Emirates'&&t.sub>=FREE_UAE?'':' + shipping');
-    const cod=document.querySelector('input[value="cod"]');cod.disabled=c!=='United Arab Emirates';if(cod.disabled&&cod.checked)document.querySelector('input[value="bank"]').checked=true;};
+    const cod=document.querySelector('input[value="cod"]');cod.disabled=c!=='United Arab Emirates';if(cod.disabled&&cod.checked)document.querySelector('input[value="bank"]').checked=true;;const card=document.querySelector('input[value="card"]');card.disabled=c!==COUNTRIES[0];if(card.disabled&&card.checked)document.querySelector('input[value="bank"]').checked=true;payLbl();};
+  const payLbl=()=>{$('#coBtn').textContent=document.querySelector('input[name="pay"]:checked').value==='card'?CO_TXT.card:CO_TXT.wa;};
+  document.querySelectorAll('input[name="pay"]').forEach(r=>r.onchange=payLbl);
   $('#cc').onchange=sync; sync();
   $('#coForm').onsubmit=e=>{
     e.preventDefault();
@@ -990,6 +993,7 @@ function openCheckout(){
     if(!n||!a||!/^\+?\d{8,15}$/.test(ph)){$('#coErr').textContent='Please add your name, a valid phone number and a delivery address.';return;}
     const ord='FJZ-'+Math.floor(100000+Math.random()*900000);
     const c=$('#cc').value, city=$('#cy').value.trim();
+    if(document.querySelector('input[name="pay"]:checked').value==='card'){payCard({ord,n,ph,c,city,a});return;}
     const pay=document.querySelector('input[name="pay"]:checked').value==='cod'?'Cash on delivery':'Bank transfer';
     const lines=cart.map(l=>{const {p,v}=lineInfo(l);return `- ${p.name}${v.label?' ('+v.label+')':''} x${l.qty} = ${fmt(v.price*l.qty)}${l.custom?'':' [SKU '+v.sku+']'}`;}).join('\n');
     const freeShip=c==='United Arab Emirates'&&t.sub>=FREE_UAE;
@@ -1008,6 +1012,38 @@ function openCheckout(){
   };
   openLayer($('#cm'));
 }
+
+/* ---------- card payment (Stripe Checkout via /api/checkout) ---------- */
+const CO_TXT={wa:'Send order on WhatsApp',card:'Pay securely by card'};
+async function payCard(d){
+  const btn=$('#coBtn');btn.disabled=true;btn.textContent='Opening secure payment…';$('#coErr').textContent='';
+  try{
+    const r=await fetch('/api/checkout',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({
+      items:cart.map(l=>({sku:l.sku,qty:l.qty})),order:d.ord,name:d.n,phone:d.ph,city:d.city,address:d.a,uae:d.c===COUNTRIES[0],lang:'en'})});
+    const j=await r.json().catch(()=>({}));
+    if(r.ok&&j.url){location.href=j.url;return;}
+    $('#coErr').textContent=j.error||'Could not start the payment. Please try again or order on WhatsApp.';
+  }catch(e){$('#coErr').textContent='Could not start the payment. Please try again or order on WhatsApp.';}
+  btn.disabled=false;btn.textContent=CO_TXT.card;
+}
+window.addEventListener('load',async()=>{
+  const q=new URLSearchParams(location.search), sid=q.get('paid');
+  if(q.get('cancelled')){history.replaceState(null,'',location.pathname);toast('Payment cancelled. Your cart is still saved.');return;}
+  if(!sid)return;
+  history.replaceState(null,'',location.pathname);
+  let s={};try{s=await (await fetch('/api/session?id='+encodeURIComponent(sid))).json();}catch(e){}
+  if(!s.paid){toast('Payment not completed. Your cart is still saved.');return;}
+  cart=[];save();renderCart();
+  const wa=WA+'?text='+encodeURIComponent('Hi FJ ZONE, I paid by card for order {O} ({T}).'.replace('{O}',s.order).replace('{T}',fmt(s.total)));
+  $('#cmPanel').innerHTML=`<div class="done-view">
+    <div class="tick"><svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="#121110" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></div>
+    <h3>Payment received</h3>
+    <p>${'Thank you{N}. Your payment is confirmed and we will contact you on WhatsApp to arrange delivery.'.replace('{N}',s.name?' '+esc(s.name.split(' ')[0]):'')}</p>
+    <div class="ord">${esc(s.order||'')} · ${fmt(s.total)}</div>
+    <a class="btn btn-accent" style="margin-top:18px" href="${wa}" target="_blank" rel="noopener">Message us on WhatsApp</a>
+    <div><button class="btn btn-ink btn-sm" style="margin-top:12px" data-close>Keep shopping</button></div></div>`;
+  openLayer($('#cm'));
+});
 
 /* ---------- fitment ---------- */
 function years(){const y=[];for(let i=2024;i>=2006;i--)y.push(i);return y;}
