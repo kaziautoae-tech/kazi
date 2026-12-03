@@ -513,7 +513,7 @@ nav.main a,.brand .wm strong{white-space:nowrap}
     <div class="wm"><strong>FJ ZONE</strong><span>BY KAZI AUTO</span></div>
   </a>
   <nav class="main">
-    <a href="#shop">Shop</a><a href="headlights.html">Custom Headlights</a><a href="#visit">Visit us</a><a href="#fitment">Fitment</a><a href="#about">About</a>
+    <a href="#shop">Shop</a><a href="headlights.html">Custom Headlights</a><a href="/videos/">Videos</a><a href="#visit">Visit us</a><a href="#fitment">Fitment</a><a href="#about">About</a>
   </nav>
   <div class="hdr-right">
     <label class="hsearch"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="hq" type="search" placeholder="Search screens, mats…" aria-label="Search products"></label>
@@ -1005,7 +1005,7 @@ const tile=(href,img,name,sub)=>`<a class="ctile" href="${href}"><img src="${img
 $('#catRail').innerHTML=`<div class="cgroup"><h3 class="gh">${HV2.g1}</h3><div class="ctiles">${["Screens", "Interior", "Exterior", "Lighting", "Offroad"].map(c=>tile(HV2.pre+'/shop/'+SL2[c]+'/',tileImg(c),HV2.names[c],count(c)+' '+HV2.items)).join('')}${tile(HV2.pre+'/headlights.html','/hl/laser.jpg',HV2.hlName,HV2.hlCount)}</div></div><div class="cgroup"><h3 class="gh">${HV2.g2}</h3><div class="ctiles two">${["Universal", "Electronics"].map(c=>tile(HV2.pre+'/shop/'+SL2[c]+'/',tileImg(c),HV2.names[c],count(c)+' '+HV2.items)).join('')}</div></div>`;
 document.querySelectorAll('[data-total]').forEach(el=>el.textContent=P.length);
 $('#chips').innerHTML = [{id:'All',name:'All'},...CATS].map(c=>`<button class="chip" data-cat="${c.id}">${c.name} <b>${c.id==='All'?P.length:count(c.id)}</b></button>`).join('');
-$('#footCats').innerHTML = CATS.map(c=>`<li><a href="/shop/${CATSLUG[c.id]}/">${c.name}</a></li>`).join('')+'<li><a href="/headlights.html">Custom Headlights</a></li><li><a href="/blog/">FJ Cruiser Guides</a></li><li><a href="/shipping-returns/">Shipping &amp; Returns</a></li><li><a href="/return-policy/">Return &amp; Refund Policy</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li><li><a href="/app/">📱 Get the app</a></li><li><a href="/about/">About &amp; Contact</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li>';
+$('#footCats').innerHTML = CATS.map(c=>`<li><a href="/shop/${CATSLUG[c.id]}/">${c.name}</a></li>`).join('')+'<li><a href="/headlights.html">Custom Headlights</a></li><li><a href="/blog/">FJ Cruiser Guides</a></li><li><a href="/videos/">FJ Cruiser Videos</a></li><li><a href="/shipping-returns/">Shipping &amp; Returns</a></li><li><a href="/return-policy/">Return &amp; Refund Policy</a></li><li><a href="/terms/">Terms &amp; Conditions</a></li><li><a href="/app/">📱 Get the app</a></li><li><a href="/about/">About &amp; Contact</a></li><li><a href="/privacy-policy/">Privacy Policy</a></li>';
 document.querySelectorAll('[data-count]').forEach(el=>el.textContent=P.filter(p=>p.fj).length);
 document.addEventListener('click',e=>{
   const c=e.target.closest('[data-cat]'); if(!c) return;
