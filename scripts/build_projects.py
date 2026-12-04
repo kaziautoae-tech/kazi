@@ -100,6 +100,7 @@ def page(ar):
     secs = []
     def money(x):
         if x is None: return '—'
+        if x == 'none': return 'لا يحتاج' if ar else 'Not needed'
         if x == 0: return 'مشمول' if ar else 'Included'
         return f'{fmt(x)} درهم' if ar else f'AED {fmt(x)}'
     nmods = sum(len(p['mods']) for p in DATA)
@@ -112,7 +113,7 @@ def page(ar):
                 lk = m['link'] if m['link'].startswith('/headlights') else pre + m['link']
                 name = f'<a href="{lk}">{name}</a>'
             if m.get('part') is None or m.get('install') is None: missing = True
-            ptot += m.get('part') or 0; itot += m.get('install') or 0
+            ptot += m.get('part') or 0; itot += (m.get('install') if isinstance(m.get('install'), (int, float)) else 0)
             pl, il = ('القطعة', 'التركيب') if ar else ('Part', 'Install')
             rows += f'<li><span class="n">{name}</span><span class="c">{pl} <b>{money(m.get("part"))}</b> · {il} <b>{money(m.get("install"))}</b></span></li>'
         tot = ptot + itot

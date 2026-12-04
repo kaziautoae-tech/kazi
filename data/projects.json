@@ -87,6 +87,34 @@
           "part": 1800,
           "install": 190,
           "link": "/products/wolfbox-g900-4k-mirror-dash-cam-fj-cruiser-12/"
+        },
+        {
+          "en": "Xtreme front grille with LED",
+          "ar": "شبك أمامي Xtreme مع LED",
+          "part": 780,
+          "install": 50,
+          "link": null
+        },
+        {
+          "en": "Fog lamps",
+          "ar": "كشافات ضباب",
+          "part": 650,
+          "install": 300,
+          "link": "/products/fog-lamp-drl-toyota-fj-cruiser-2006-2024-dual/"
+        },
+        {
+          "en": "Mirror ring lights",
+          "ar": "إضاءة حلقية للمرايا",
+          "part": 180,
+          "install": 100,
+          "link": null
+        },
+        {
+          "en": "Black matte door covers",
+          "ar": "أغطية أبواب أسود مطفي",
+          "part": 80,
+          "install": "none",
+          "link": null
         }
       ]
     }
