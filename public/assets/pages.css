@@ -66,3 +66,8 @@ html,body{overflow-x:clip}
 .lead{font-size:16px}
 .thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}
 }
+.catbar a.vid{border:1.5px solid var(--ink,#121110)}
+/* Desktop header 2026-12-04: the long menu wrapped over the logo, so the category bar (with Videos) is used at every screen size */
+header nav{display:none}
+.psearch{margin-inline-start:auto}
+@media(min-width:1321px){.catbar{display:block}}

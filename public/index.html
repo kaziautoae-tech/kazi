@@ -508,6 +508,15 @@ html,body{overflow-x:clip}
   .toolbar .sort{margin-inline-start:auto}
   .bcard p{min-height:0}
 }
+.catbar a.vid{border:1.5px solid var(--ink)}
+/* Desktop header 2026-12-04: logo, menu, search, language and cart fit on one line without overlapping */
+@media (min-width:821px){
+  .brand{flex:0 0 auto}
+  header.site .wrap{gap:20px}
+  nav.main{gap:18px}
+  .hsearch{flex:1 1 180px;width:auto;max-width:260px;min-width:150px}
+}
+@media (max-width:1299px){nav.main{display:none}}
 </style>
 </head>
 <body>
@@ -532,7 +541,7 @@ html,body{overflow-x:clip}
     <button class="cart-btn" id="cartBtn" aria-label="Open cart"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"><path d="M3 4h2l2.4 11h11L21 8H6.2"/><circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/></svg><span class="lbl">Cart</span><span class="count" id="cartCount">0</span></button>
   </div>
 </div></header>
-<nav class="catbar" aria-label="Categories"><div class="wrap"><a class="hot" href="#exclusive">★ Exclusives</a><a href="/shop/fj-cruiser-android-screens/">FJ Screens &amp; Electronics</a><a href="/shop/fj-cruiser-interior-accessories/">FJ Interior</a><a href="/shop/fj-cruiser-exterior-body-parts/">FJ Exterior &amp; Body</a><a href="/shop/fj-cruiser-lights/">FJ Lighting</a><a href="/shop/fj-cruiser-off-road-parts/">FJ Off-Road</a><a href="/headlights.html">Custom Headlights</a><a href="/shop/car-accessories-uae/">Universal Car Accessories</a><a href="/shop/car-android-screens-carplay-uae/">Car Screens &amp; CarPlay</a><a class="all" href="#shop">All products</a></div></nav>
+<nav class="catbar" aria-label="Categories"><div class="wrap"><a class="hot" href="#exclusive">★ Exclusives</a><a class="vid" href="/videos/">▶ Videos</a><a href="/shop/fj-cruiser-android-screens/">FJ Screens &amp; Electronics</a><a href="/shop/fj-cruiser-interior-accessories/">FJ Interior</a><a href="/shop/fj-cruiser-exterior-body-parts/">FJ Exterior &amp; Body</a><a href="/shop/fj-cruiser-lights/">FJ Lighting</a><a href="/shop/fj-cruiser-off-road-parts/">FJ Off-Road</a><a href="/headlights.html">Custom Headlights</a><a href="/shop/car-accessories-uae/">Universal Car Accessories</a><a href="/shop/car-android-screens-carplay-uae/">Car Screens &amp; CarPlay</a><a class="all" href="#shop">All products</a></div></nav>
 
 <main id="top">
 <section class="hero">
