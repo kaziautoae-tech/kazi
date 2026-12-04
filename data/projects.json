@@ -15,7 +15,7 @@
           "en": "Custom projector headlights with amber halo DRL",
           "ar": "مصابيح أمامية بروجكتر مخصصة مع حلقة نهارية كهرمانية",
           "part": 1450,
-          "install": null,
+          "install": 150,
           "link": "/headlights.html"
         },
         {
@@ -49,43 +49,43 @@
         {
           "en": "Black off-road wheels",
           "ar": "جنوط سوداء للطرق الوعرة",
-          "part": null,
-          "install": null,
+          "part": 6500,
+          "install": 0,
           "link": null
         },
         {
           "en": "Side steps",
           "ar": "دواسات جانبية",
           "part": 1200,
-          "install": null,
+          "install": 350,
           "link": "/products/trd-style-side-steps-fj-cruiser-heavy-duty-off/"
         },
         {
           "en": "Green gauge cluster",
           "ar": "عدّادات بإضاءة خضراء",
-          "part": null,
-          "install": null,
+          "part": 400,
+          "install": 200,
           "link": null
         },
         {
           "en": "Cup holder and switch panel",
           "ar": "حامل أكواب ولوحة مفاتيح",
           "part": 320,
-          "install": null,
+          "install": 200,
           "link": "/products/fj-cruiser-cup-holder-armrest-set-black/"
         },
         {
           "en": "New steering wheel with multi-function buttons",
           "ar": "مقود جديد بأزرار متعددة الوظائف",
-          "part": null,
-          "install": null,
+          "part": 1550,
+          "install": 150,
           "link": null
         },
         {
           "en": "Wolfbox G900 4K mirror dash cam (front + rear)",
           "ar": "كاميرا مرآة Wolfbox G900 بدقة 4K أمامية وخلفية",
           "part": 1800,
-          "install": null,
+          "install": 190,
           "link": "/products/wolfbox-g900-4k-mirror-dash-cam-fj-cruiser-12/"
         }
       ]
