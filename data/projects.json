@@ -1,0 +1,28 @@
+{
+  "projects": [
+    {
+      "n": 1,
+      "slug": "project-1",
+      "video": "/projects/v/project-1.mp4",
+      "poster": "/projects/v/project-1.jpg",
+      "date": "2026-12-04",
+      "title": "Beige FJ Cruiser — Off-Road Light & Interior Build",
+      "title_ar": "إف جي كروزر بيج — ترقية إضاءة وطرق وعرة وداخلية",
+      "intro": "A full upgrade on a beige FJ Cruiser at our Deira shop: new lighting front and side, off-road parts outside, and a refreshed cabin with a new steering wheel and a 4K mirror dash cam.",
+      "intro_ar": "ترقية كاملة لإف جي كروزر بيج في محلنا في ديرة: إضاءة جديدة من الأمام والجوانب، قطع طرق وعرة من الخارج، ومقصورة محدّثة بمقود جديد وكاميرا مرآة 4K.",
+      "mods": [
+        {"en": "Custom projector headlights with amber halo DRL", "ar": "مصابيح أمامية بروجكتر مخصصة مع حلقة نهارية كهرمانية", "part": 1450, "install": null, "link": "/headlights.html"},
+        {"en": "Front grille with amber LED marker lights", "ar": "شبك أمامي مع إضاءات LED كهرمانية", "part": null, "install": null, "link": null},
+        {"en": "A-pillar LED pod lights with brackets", "ar": "كشافات LED على العمود الأمامي مع حوامل", "part": null, "install": null, "link": "/products/fj-zone-y-series-pillar-light-brackets-cruiser-bolt/"},
+        {"en": "Snorkel", "ar": "سنوركل", "part": 450, "install": null, "link": "/products/snorkel-kit-system-fj-cruiser-2007-2012-4-0l/"},
+        {"en": "Roof rack", "ar": "حامل سقف", "part": null, "install": null, "link": null},
+        {"en": "Black off-road wheels", "ar": "جنوط سوداء للطرق الوعرة", "part": null, "install": null, "link": null},
+        {"en": "Side steps", "ar": "دواسات جانبية", "part": 1200, "install": null, "link": "/products/trd-style-side-steps-fj-cruiser-heavy-duty-off/"},
+        {"en": "Green gauge cluster", "ar": "عدّادات بإضاءة خضراء", "part": null, "install": null, "link": null},
+        {"en": "Cup holder and switch panel", "ar": "حامل أكواب ولوحة مفاتيح", "part": 320, "install": null, "link": "/products/fj-cruiser-cup-holder-armrest-set-black/"},
+        {"en": "New steering wheel with multi-function buttons", "ar": "مقود جديد بأزرار متعددة الوظائف", "part": null, "install": null, "link": null},
+        {"en": "Wolfbox G900 4K mirror dash cam (front + rear)", "ar": "كاميرا مرآة Wolfbox G900 بدقة 4K أمامية وخلفية", "part": 1800, "install": null, "link": "/products/wolfbox-g900-4k-mirror-dash-cam-fj-cruiser-12/"}
+      ]
+    }
+  ]
+}

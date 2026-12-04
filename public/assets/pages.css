@@ -71,3 +71,10 @@ html,body{overflow-x:clip}
 header nav{display:none}
 .psearch{margin-inline-start:auto}
 @media(min-width:1321px){.catbar{display:block}}
+
+/* FJ Projects button */
+.catbar a.proj,.btn-proj{background:linear-gradient(90deg,#d71920,#ff6a00)!important;color:#fff!important;font-weight:800;box-shadow:0 0 0 0 rgba(232,30,40,.55);animation:projpulse 1.8s ease-out infinite}
+.catbar a.proj{margin-inline-start:2px}
+.btn-proj{border:0!important}
+@keyframes projpulse{0%{box-shadow:0 0 0 0 rgba(232,30,40,.55)}70%{box-shadow:0 0 0 7px rgba(232,30,40,0)}100%{box-shadow:0 0 0 0 rgba(232,30,40,0)}}
+@media (prefers-reduced-motion:reduce){.catbar a.proj,.btn-proj{animation:none}}
