@@ -4,6 +4,25 @@ import json,os,re,html,sys
 from xml.sax.saxutils import escape
 os.chdir(sys.argv[1] if len(sys.argv)>1 else "public")
 items=[];skipped_noimg=0;skipped_noprice=0
+
+# Google needs product images of at least 500x500 px (from 31 Jan 2027). For our own photos that are smaller,
+# the feed uses a copy in /gfeed/ padded onto a white square (upscaled first if the photo is tiny).
+# The website keeps using the original photos.
+def feed_img(u):
+    pre='https://kaziautotrading.com/'
+    if not u.startswith(pre): return u
+    src=u[len(pre):].split('?')[0]
+    dst='gfeed/'+src.replace('/','-').rsplit('.',1)[0]+'.jpg'
+    if os.path.exists(dst): return pre+dst
+    try:
+        from PIL import Image
+        im=Image.open(src); w,h=im.size
+        if w>=500 and h>=500: return u
+        im=im.convert('RGB'); m=max(w,h)
+        if m<500: im=im.resize((round(w*500/m),round(h*500/m)),Image.LANCZOS); w,h=im.size
+        side=max(500,w,h); c=Image.new('RGB',(side,side),'white'); c.paste(im,((side-w)//2,(side-h)//2))
+        os.makedirs('gfeed',exist_ok=True); c.save(dst,quality=90); return pre+dst
+    except Exception: return u
 for sl in sorted(os.listdir('products')):
     f=f'products/{sl}/index.html'
     if not os.path.exists(f): continue
@@ -22,6 +41,7 @@ for sl in sorted(os.listdir('products')):
     imgs=[i if isinstance(i,str) else i.get('url') for i in (prod.get('image') or [])]
     imgs=[i for i in imgs if i and not re.search(r'logo-|truck-',i)]
     if not imgs: skipped_noimg+=1; continue
+    imgs=[feed_img(i) for i in imgs]
     av='out_of_stock' if 'OutOfStock' in off.get('availability','') else 'in_stock'
     brand=prod.get('brand'); brand=brand.get('name') if isinstance(brand,dict) else (brand or 'FJ ZONE')
     desc=re.sub(r'\s+',' ',html.unescape(prod.get('description') or prod['name'])).strip()[:4900]
