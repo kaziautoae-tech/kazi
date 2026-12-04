@@ -28,22 +28,22 @@
         {
           "en": "A-pillar LED pod lights with brackets",
           "ar": "كشافات LED على العمود الأمامي مع حوامل",
-          "part": null,
-          "install": null,
+          "part": 660,
+          "install": 200,
           "link": "/products/fj-zone-y-series-pillar-light-brackets-cruiser-bolt/"
         },
         {
           "en": "Snorkel",
           "ar": "سنوركل",
           "part": 450,
-          "install": null,
+          "install": 650,
           "link": "/products/snorkel-kit-system-fj-cruiser-2007-2012-4-0l/"
         },
         {
           "en": "Roof rack",
           "ar": "حامل سقف",
-          "part": null,
-          "install": null,
+          "part": 3300,
+          "install": 300,
           "link": null
         },
         {
