@@ -1035,10 +1035,19 @@ document.addEventListener('click',e=>{
 });
 
 /* ---------- grid ---------- */
+/* search: whole-word (prefix) match on product names; product codes only when the word looks like a code */
+const qText=p=>p._qt||(p._qt=(' '+p.name+' '+(p.name_en||'')+' '+p.v.map(v=>v.label||'').join(' ')+' ').toLowerCase());
+const qEsc=w=>w.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function qMatch(p,w){
+  const t=qText(p);
+  if(/[\u0600-\u06FF]/.test(w)) return t.includes(w);
+  if(/[0-9]/.test(w)||w.includes('-')){ if(p.v.some(v=>(v.sku||'').toLowerCase().startsWith(w))) return true; return t.includes(w); }
+  return new RegExp('(^|[^a-z0-9])'+qEsc(w)).test(t);
+}
 function filtered(){
   const q=state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
   let list=P.filter(p=>(state.cat==='All'||p.cat===state.cat)&&(!state.inStock||inStock(p))&&(!state.car||(p.cars||[]).includes(state.car))&&
-    q.every(w=>(p.name+' '+p.v.map(v=>v.label+' '+v.sku).join(' ')).toLowerCase().includes(w)));
+    q.every(w=>qMatch(p,w)));
   if(state.sort==='lo') list.sort((a,b)=>a.min-b.min);
   if(state.sort==='hi') list.sort((a,b)=>b.min-a.min);
   if(state.sort==='new') list.sort((a,b)=>b.opened.localeCompare(a.opened));
