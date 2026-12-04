@@ -22,7 +22,9 @@
   var inApp = /Instagram|FBAN|FBAV|Line\/|TikTok|Snapchat/.test(ua);
   var deferred = null;
   var dismissedAt = 0; try { dismissedAt = +localStorage.getItem('fjz-app-x') || 0; } catch (e) {}
-  var allowed = function () { return !standalone && Date.now() - dismissedAt > 7 * 864e5 && window.innerWidth < 900; };
+  var views = 0; try { views = (+localStorage.getItem('fjz-pv') || 0) + 1; localStorage.setItem('fjz-pv', views); } catch (e) {}
+  /* only offer the app to returning visitors (3rd page view on), never on the first pages they open */
+  var allowed = function () { return !standalone && views >= 3 && Date.now() - dismissedAt > 7 * 864e5 && window.innerWidth < 900; };
 
   function css() {
     if (document.getElementById('fjzAppCss')) return;
@@ -71,4 +73,32 @@
     };
   }
   document.addEventListener('DOMContentLoaded', function () { updateAppPage(); });
+})();
+
+
+/* Long category pages: show the first products, then a "Show more" button (all products stay in the page for Google) */
+(function () {
+  var ar = (document.documentElement.lang || '').indexOf('ar') === 0;
+  function run() {
+    var step = window.innerWidth < 900 ? 24 : 48;
+    document.querySelectorAll('main .grid').forEach(function (g) {
+      if (g.id) return; // the homepage grid has its own Show more
+      var cards = Array.prototype.filter.call(g.children, function (c) { return c.classList.contains('card'); });
+      if (cards.length <= step + 6) return;
+      var shown = step;
+      cards.forEach(function (c, i) { if (i >= shown) c.classList.add('more-hidden'); });
+      var wrap = document.createElement('div'); wrap.className = 'more-wrap';
+      var btn = document.createElement('button'); btn.type = 'button'; btn.className = 'more-btn';
+      function label() { var left = cards.length - shown; btn.innerHTML = (ar ? 'عرض المزيد' : 'Show more') + ' <small>(' + left + (ar ? ' منتج' : ' more') + ')</small>'; }
+      label();
+      btn.onclick = function () {
+        var next = Math.min(shown + step, cards.length);
+        for (var i = shown; i < next; i++) cards[i].classList.remove('more-hidden');
+        shown = next;
+        if (shown >= cards.length) wrap.remove(); else label();
+      };
+      wrap.appendChild(btn); g.parentNode.insertBefore(wrap, g.nextSibling);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', run); else run();
 })();

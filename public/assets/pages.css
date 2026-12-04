@@ -45,3 +45,24 @@ footer .bot{border-top:1px solid #333;margin-top:30px;padding-top:18px;font-size
 .catbar a:hover{background:var(--paper-2,#E6E0D2)}.catbar a.hot{background:var(--accent,#F2B705)}.catbar a.all{border:1.5px solid var(--ink,#121110)}
 [dir=rtl] .catbar a{font-family:Cairo,Archivo,sans-serif}
 @media(min-width:1321px){.catbar{display:none}}
+
+/* Mobile fixes 2026-12-04: no sideways scrolling, one-line top bar, swipeable category row, full-width buy buttons, even product cards */
+html,body{overflow-x:clip}
+.grid .card.more-hidden{display:none}
+.more-wrap{display:flex;justify-content:center;margin-top:24px}
+.more-btn{height:48px;padding:0 26px;border:0;border-radius:var(--r);background:var(--ink);color:var(--paper);font:800 14px Montserrat,sans-serif;letter-spacing:.06em;text-transform:uppercase;cursor:pointer}
+.more-btn small{font:600 12px 'JetBrains Mono',monospace;opacity:.7;margin-inline-start:6px;text-transform:none}
+[dir=rtl] .more-btn{font-family:Cairo,Archivo,sans-serif;letter-spacing:0}
+@media(max-width:860px){
+.wrap{padding:0 16px}
+.strip{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 12px}
+.catnav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:14px -16px;padding:2px 16px 6px}
+.catnav::-webkit-scrollbar{display:none}
+.catnav a{flex:0 0 auto;white-space:nowrap}
+.btns .btn{flex:1 1 100%}
+.grid{gap:12px}
+.card .t{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding:10px 12px 0;margin-bottom:8px}
+.card .pr{padding:0 12px 12px}
+.lead{font-size:16px}
+.thumbs{grid-template-columns:repeat(5,minmax(0,1fr))}
+}

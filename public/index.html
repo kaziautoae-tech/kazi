@@ -498,6 +498,17 @@ nav.main a,.brand .wm strong{white-space:nowrap}
 <style>.lang-btn{display:inline-flex;align-items:center;height:42px;padding:0 14px;border:2px solid var(--ink);border-radius:var(--r);font-weight:700;font-size:14px;text-decoration:none;white-space:nowrap}.lang-btn:hover{background:var(--ink);color:var(--paper)}</style>
 <style>.share{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin:14px 0}.share-l{font:600 12px "JetBrains Mono",monospace;text-transform:uppercase;letter-spacing:.08em;opacity:.7}.share-b{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border:2px solid currentColor;border-radius:6px;background:transparent;color:inherit;font:700 13px Archivo,system-ui,sans-serif;text-decoration:none;cursor:pointer}.share-wa{color:#1f8f4e}.share-b:hover{background:rgba(0,0,0,.06)}[dir=rtl] .share-b,[dir=rtl] .share-l{font-family:Cairo,Archivo,sans-serif;letter-spacing:0}</style>
 <link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#121110"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FJ ZONE"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<style id="mobile-fix">
+/* Mobile fixes 2026-12-04: no sideways scrolling, tidy shop toolbar and contact cards */
+html,body{overflow-x:clip}
+@media (max-width:820px){
+  .toolbar .right{flex-wrap:wrap;row-gap:10px}
+  .toolbar .carpick{flex:1 1 100%;display:flex;align-items:center;white-space:nowrap}
+  .toolbar .carpick select{flex:1;min-width:0;max-width:none!important}
+  .toolbar .sort{margin-inline-start:auto}
+  .bcard p{min-height:0}
+}
+</style>
 </head>
 <body>
 
@@ -1066,10 +1077,10 @@ $('#inStock').onchange=e=>{state.inStock=e.target.checked;state.shown=PAGE;rende
 document.addEventListener('click',e=>{
   const a=e.target.closest('[data-add]');
   if(a){ addToCart(a.dataset.add,1); if(!a.classList.contains('add')) return; a.classList.add('done'); a.innerHTML=CHECK; setTimeout(()=>{a.classList.remove('done');a.innerHTML=PLUS;},1200); return; }
-  const o=e.target.closest('[data-open]'); if(o){ if(o.tagName==='A') e.preventDefault(); openProduct(o.dataset.open); }
+  const o=e.target.closest('[data-open]'); if(o){ const pp=byId[o.dataset.open]; if(pp&&SLUG[pp.id]&&!o.classList.contains('add')){ if(o.tagName!=='A'){ e.preventDefault(); location.href=purl(pp); } return; } if(o.tagName==='A') e.preventDefault(); openProduct(o.dataset.open); }
 });
 document.addEventListener('keydown',e=>{
-  if(e.key==='Enter'&&e.target.matches('.pic[data-open]')) openProduct(e.target.dataset.open);
+  if(e.key==='Enter'&&e.target.matches('[data-open]:not(a)')){const pp=byId[e.target.dataset.open]; if(pp&&SLUG[pp.id]&&!e.target.classList.contains('add')) location.href=purl(pp); else openProduct(e.target.dataset.open);}
   if(e.key==='Escape') closeAll();
 });
 
@@ -1298,6 +1309,6 @@ window.addEventListener('hashchange',()=>{if(location.hash==='#cart')openLayer($
 
 </script>
 <script>document.querySelectorAll('.share-cp').forEach(b=>b.onclick=async()=>{const u=location.origin+location.pathname;try{await navigator.clipboard.writeText(u)}catch(e){const t=document.createElement('textarea');t.value=u;document.body.appendChild(t);t.select();document.execCommand('copy');t.remove()}const s=b.querySelector('span'),o=s.textContent;s.textContent=b.dataset.done;setTimeout(()=>s.textContent=o,1800)})</script>
-<script src="/assets/app.js?v=1" defer></script>
+<script src="/assets/app.js?v=2" defer></script>
 </body>
 </html>
