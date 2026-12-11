@@ -10,6 +10,9 @@ items=[];skipped_noimg=0;skipped_noprice=0
 # The website keeps using the original photos.
 def feed_img(u):
     pre='https://kaziautotrading.com/'
+    # Photos hosted on Amazon: ask Amazon's image server for an 800x800 square copy (white padding, no cropping)
+    m=re.match(r'(https://m\.media-amazon\.com/images/I/[^./]+)(?:\.[^/]*)?\.(jpg|jpeg|png)$',u.split('?')[0],re.I)
+    if m: return m.group(1)+'._SS800_.jpg'
     if not u.startswith(pre): return u
     src=u[len(pre):].split('?')[0]
     dst='gfeed/'+src.replace('/','-').rsplit('.',1)[0]+'.jpg'
@@ -44,8 +47,32 @@ for sl in sorted(os.listdir('products')):
     imgs=[feed_img(i) for i in imgs]
     av='out_of_stock' if 'OutOfStock' in off.get('availability','') else 'in_stock'
     brand=prod.get('brand'); brand=brand.get('name') if isinstance(brand,dict) else (brand or 'FJ ZONE')
-    desc=re.sub(r'\s+',' ',html.unescape(prod.get('description') or prod['name'])).strip()[:4900]
-    items.append(dict(slug=sl,id=(prod.get('sku') or sl)[:50],title=(lambda s:(s if len(s)<=150 else s[:150][:s[:150].rfind(' ')]))(html.unescape(prod['name'])),desc=desc,link=prod['url'],img=imgs[0],extra=imgs[1:10],price=f"{float(price):.2f} AED",av=av,brand=brand,ptype=prod.get('category','')))
+    desc=re.sub(r'\s+',' ',html.unescape(prod.get('description') or prod['name'])).strip()
+    hl=[]
+    # Screens / car electronics: Google asks for more detail. Add facts taken from the page itself
+    # (screen size and fitment from the title, RAM/storage/CarPlay from "Available options") - nothing invented.
+    if 'Screens' in prod.get('category','') or 'Electronics' in prod.get('category',''):
+        nm=html.unescape(prod['name'])
+        size=re.search(r'(\d{1,2}(?:\.\d{1,2})?)\s*(?:"|”|\'\'|-?\s*inch)',nm,re.I)
+        yrs=re.search(r'\b((?:19|20)\d{2})\s*[-–]\s*((?:19|20)?\d{2})\b',nm)
+        om=re.search(r'<h3>Available options</h3><ul>(.*?)</ul>',t,re.S)
+        opts=[re.sub(r'\s+',' ',html.unescape(re.sub(r'<[^>]+>','',o))).strip() for o in re.findall(r'<li>(.*?)</li>',om.group(1),re.S)] if om else []
+        def tidy(o):
+            if o.isupper(): o=o[:1]+o[1:].lower()
+            for a,b in [(r'(\d)\s*gb\b',r'\1GB'),(r'\bram\b','RAM'),(r'\bcarplay\b','CarPlay'),(r'\bandroid auto\b','Android Auto'),(r'\bandroid\b','Android')]: o=re.sub(a,b,o,flags=re.I)
+            return o
+        opts=[tidy(o) for o in opts if o][:8]
+        bits=[]
+        if size: bits.append(f'Screen size: {size.group(1)} inch.'); hl.append(f'{size.group(1)} inch touch screen')
+        if yrs: bits.append(f'Fits model years {yrs.group(1)}-{yrs.group(2)}.')
+        if opts: bits.append('Available options: '+'; '.join(opts)+'.'); hl+=opts
+        if 'Kazi Auto, Naif' not in desc: bits.append('Supplied and installed at Kazi Auto, Naif, Deira, Dubai. Message us on WhatsApp to confirm it fits your car.')
+        hl.append('Installation available at Kazi Auto, Deira, Dubai')
+        desc=desc.rstrip(' ,;')
+        if desc[-1:] not in '.!?': desc+='.'
+        desc=desc+' '+' '.join(bits)
+    desc=desc[:4900]
+    items.append(dict(slug=sl,id=(prod.get('sku') or sl)[:50],title=(lambda s:(s if len(s)<=150 else s[:150][:s[:150].rfind(' ')]))(html.unescape(prod['name'])),desc=desc,link=prod['url'],img=imgs[0],extra=imgs[1:10],price=f"{float(price):.2f} AED",av=av,brand=brand,ptype=prod.get('category',''),hl=[h[:150] for h in hl][:10]))
 out=['<?xml version="1.0" encoding="UTF-8"?>','<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">','<channel>','<title>FJ ZONE by Kazi Auto</title>','<link>https://kaziautotrading.com/</link>','<description>FJ ZONE product feed for Google Merchant Center</description>']
 seen=set()
 for it in items:
@@ -57,6 +84,7 @@ for it in items:
     out+=[f'<g:additional_image_link>{e(x)}</g:additional_image_link>' for x in it['extra']]
     out+=[f'<g:price>{it["price"]}</g:price>',f'<g:availability>{it["av"]}</g:availability>','<g:condition>new</g:condition>',f'<g:brand>{e(it["brand"])}</g:brand>',f'<g:product_type>{e(it["ptype"])}</g:product_type>','<g:identifier_exists>no</g:identifier_exists>',
           '<g:shipping><g:country>AE</g:country><g:price>0.00 AED</g:price></g:shipping>' if float(it['price'].split()[0])>=500 else '<g:shipping><g:country>AE</g:country><g:price>30.00 AED</g:price></g:shipping>']
+    out+=[f'<g:product_highlight>{e(h)}</g:product_highlight>' for h in it['hl']]
     out.append('</item>')
 out+=['</channel>','</rss>']
 open('google-products.xml','w',encoding='utf-8').write('\n'.join(out)+'\n')
