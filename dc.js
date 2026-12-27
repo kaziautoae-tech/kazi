@@ -1,4 +1,4 @@
-/* King Customs page runtime: renders the page template with its data and keeps buttons, galleries and sliders working. */
+/* Custom King page runtime: renders the page template with its data and keeps buttons, galleries and sliders working. */
 (function () {
   'use strict';
   function DCLogic(props) { this.props = props || {}; this.state = {}; }
